@@ -354,6 +354,64 @@ Add-Finding "Privacy/Telemetry" "Tailored Experiences" `
         Set-ItemProperty "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Privacy" TailoredExperiencesWithDiagnosticDataEnabled -Value $val -Type DWord -Force
     }
 
+# 8. Thumbnail Cache Storage
+$thumbCacheDisabled = (Get-ItemProperty "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer" -Name DisableThumbnailCache -EA 0).DisableThumbnailCache
+$thumbCacheFiles    = Get-ChildItem "$env:LocalAppData\Microsoft\Windows\Explorer\thumbcache_*.db" -EA 0
+$thumbCacheCount    = if ($thumbCacheFiles) { $thumbCacheFiles.Count } else { 0 }
+$thumbCacheSize     = if ($thumbCacheFiles) { [math]::Round(($thumbCacheFiles | Measure-Object -Property Length -Sum).Sum / 1MB, 1) } else { 0 }
+Add-Finding "Privacy/Telemetry" "Thumbnail Cache Storage" `
+    (if ($thumbCacheDisabled -eq 1 -and $thumbCacheCount -eq 0) {"GREEN"} elseif ($thumbCacheDisabled -eq 1) {"YELLOW"} else {"RED"}) `
+    (if ($thumbCacheDisabled -eq 1 -and $thumbCacheCount -eq 0) {"Thumbnail caching disabled and cache cleared."} `
+     elseif ($thumbCacheDisabled -eq 1) {"Caching disabled but $thumbCacheCount old cache files remain ($($thumbCacheSize) MB)."} `
+     else {"Thumbnail caching enabled. $thumbCacheCount cache files ($($thumbCacheSize) MB) in Explorer folder."}) `
+    -HelpText "Windows caches thumbnails of every image, video, and document you view in thumbcache_*.db files under %LocalAppData%\Microsoft\Windows\Explorer. These caches create a persistent forensic record of all files you have browsed — even after the original files are deleted. Disabling stops new cache creation. Applying the fix will briefly restart explorer.exe (taskbar disappears for 1-2 seconds) to unlock and delete existing cache files." `
+    -BackupBlock {
+        $script:backup["ThumbCacheDisabled"] = (Get-ItemProperty "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer" -Name DisableThumbnailCache -EA 0).DisableThumbnailCache
+        Save-Backup
+    } `
+    -FixBlock {
+        # 1. Set registry policy to disable thumbnail caching
+        $null = New-Item "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer" -Force -EA 0
+        Set-ItemProperty "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer" DisableThumbnailCache -Value 1 -Type DWord -Force
+        Write-Log "INFO" "Thumbnail cache disabled via registry policy"
+
+        # 2. Stop explorer.exe to release locks on cache files
+        Write-Log "INFO" "Stopping explorer.exe to unlock thumbnail cache files..."
+        $null = Stop-Process -Name explorer -Force -EA 0
+        Start-Sleep -Milliseconds 800
+
+        # 3. Delete existing thumbnail cache files
+        $cacheDir = Join-Path $env:LocalAppData "Microsoft\Windows\Explorer"
+        $deleted = 0; $failed = 0
+        if (Test-Path $cacheDir) {
+            Get-ChildItem (Join-Path $cacheDir "thumbcache_*.db") -EA 0 | ForEach-Object {
+                try { Remove-Item $_.FullName -Force -EA Stop; $deleted++ }
+                catch { $failed++; Write-Log "WARN" "Could not delete $($_.Name): $($_.Exception.Message)" }
+            }
+        }
+        Write-Log "INFO" "Thumbnail cache cleanup: $deleted deleted, $failed failed"
+
+        # 4. Restart explorer.exe
+        Start-Process explorer.exe
+        Start-Sleep -Milliseconds 1000
+        Write-Log "INFO" "Explorer.exe restarted"
+    } `
+    -TestBlock {
+        $policySet      = ((Get-ItemProperty "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer" -Name DisableThumbnailCache -EA 0).DisableThumbnailCache) -eq 1
+        $cacheDir       = Join-Path $env:LocalAppData "Microsoft\Windows\Explorer"
+        $remainingFiles = Get-ChildItem (Join-Path $cacheDir "thumbcache_*.db") -EA 0
+        $policySet -and ($null -eq $remainingFiles -or $remainingFiles.Count -eq 0)
+    } `
+    -ReverseBlock {
+        $val = $script:backup["ThumbCacheDisabled"]
+        if ($null -eq $val -or [int]$val -ne 1) {
+            Remove-ItemProperty "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer" -Name DisableThumbnailCache -EA 0
+        } else {
+            Set-ItemProperty "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer" DisableThumbnailCache -Value 1 -Type DWord -Force
+        }
+        Write-Log "INFO" "Thumbnail cache policy restored"
+    }
+
 # -- SCAN: BLOATWARE -----------------------------------------------------------
 Write-Progress -Activity "Win11 Scanner" -Status "Bloatware" -PercentComplete 30
 Write-Host "[2/4] Scanning Bloatware..." -ForegroundColor Cyan
