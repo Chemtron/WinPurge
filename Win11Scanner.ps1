@@ -1,4 +1,4 @@
-#Requires -RunAsAdministrator
+﻿#Requires -RunAsAdministrator
 <#
 .SYNOPSIS
     Windows 11 Privacy & Security Scanner - Interactive HTTP Dashboard
@@ -210,8 +210,8 @@ if ($null -eq $telemetryVal) {
     $telemetryVal = (Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\DataCollection" -Name AllowTelemetry -EA 0).AllowTelemetry
 }
 Add-Finding "Privacy/Telemetry" "Telemetry Level" `
-    (if ($null -eq $telemetryVal -or $telemetryVal -gt 0) {"RED"} else {"GREEN"}) `
-    (if ($null -eq $telemetryVal -or $telemetryVal -gt 0) {"Telemetry enabled (value: $telemetryVal). Should be 0."} else {"Telemetry set to 0."}) `
+    $(if ($null -eq $telemetryVal -or $telemetryVal -gt 0) {"RED"} else {"GREEN"}) `
+    $(if ($null -eq $telemetryVal -or $telemetryVal -gt 0) {"Telemetry enabled (value: $telemetryVal). Should be 0."} else {"Telemetry set to 0."}) `
     -HelpText "Windows sends diagnostic and usage data to Microsoft. Level 0 sends the least possible. Higher levels include app usage, browsing behavior, error reports, and device metrics. Setting to 0 reduces collection without breaking Windows." `
     -BackupBlock {
         # FIX #2 - Backup reads same path that FixBlock writes to
@@ -233,8 +233,8 @@ Add-Finding "Privacy/Telemetry" "Telemetry Level" `
 # 2. Advertising ID
 $advIdVal = (Get-ItemProperty "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\AdvertisingInfo" -Name Enabled -EA 0).Enabled
 Add-Finding "Privacy/Telemetry" "Advertising ID" `
-    (if ($null -eq $advIdVal -or $advIdVal -ne 0) {"RED"} else {"GREEN"}) `
-    (if ($null -eq $advIdVal -or $advIdVal -ne 0) {"Advertising ID is enabled."} else {"Advertising ID is disabled."}) `
+    $(if ($null -eq $advIdVal -or $advIdVal -ne 0) {"RED"} else {"GREEN"}) `
+    $(if ($null -eq $advIdVal -or $advIdVal -ne 0) {"Advertising ID is enabled."} else {"Advertising ID is disabled."}) `
     -HelpText "Windows assigns a unique Advertising ID that apps use to track behavior across applications for targeted ads. Both Microsoft and third-party developers can link this ID to your usage patterns. Disabling prevents cross-app behavioral tracking." `
     -BackupBlock {
         $script:backup["AdvertisingID"] = (Get-ItemProperty "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\AdvertisingInfo" -Name Enabled -EA 0).Enabled
@@ -254,8 +254,8 @@ Add-Finding "Privacy/Telemetry" "Advertising ID" `
 # 3. Activity History
 $actHistVal = (Get-ItemProperty "HKLM:\SOFTWARE\Policies\Microsoft\Windows\System" -Name PublishUserActivities -EA 0).PublishUserActivities
 Add-Finding "Privacy/Telemetry" "Activity History" `
-    (if ($null -eq $actHistVal -or $actHistVal -ne 0) {"RED"} else {"GREEN"}) `
-    (if ($null -eq $actHistVal -or $actHistVal -ne 0) {"Activity History publishing enabled."} else {"Activity History publishing disabled."}) `
+    $(if ($null -eq $actHistVal -or $actHistVal -ne 0) {"RED"} else {"GREEN"}) `
+    $(if ($null -eq $actHistVal -or $actHistVal -ne 0) {"Activity History publishing enabled."} else {"Activity History publishing disabled."}) `
     -HelpText "Windows Timeline logs every app, file, and website you access and syncs to Microsoft cloud. Disabling stops recording and uploading your activity history." `
     -BackupBlock {
         $script:backup["ActivityHistory"] = (Get-ItemProperty "HKLM:\SOFTWARE\Policies\Microsoft\Windows\System" -Name PublishUserActivities -EA 0).PublishUserActivities
@@ -276,8 +276,8 @@ Add-Finding "Privacy/Telemetry" "Activity History" `
 # 4. Location Service
 $locationSvc = Get-Service lfsvc -EA 0
 Add-Finding "Privacy/Telemetry" "Location Service" `
-    (if ($locationSvc -and $locationSvc.Status -eq "Running") {"YELLOW"} else {"GREEN"}) `
-    (if ($locationSvc -and $locationSvc.Status -eq "Running") {"Location service (lfsvc) is running."} else {"Location service stopped or disabled."}) `
+    $(if ($locationSvc -and $locationSvc.Status -eq "Running") {"YELLOW"} else {"GREEN"}) `
+    $(if ($locationSvc -and $locationSvc.Status -eq "Running") {"Location service (lfsvc) is running."} else {"Location service stopped or disabled."}) `
     -HelpText "The Windows Location Service allows apps to determine your physical location via GPS, WiFi triangulation, and IP geolocation. When running, any permitted app can track where you are." `
     -BackupBlock {
         $s = Get-Service lfsvc -EA 0
@@ -291,8 +291,8 @@ Add-Finding "Privacy/Telemetry" "Location Service" `
 # 5. Cortana
 $cortanaVal = (Get-ItemProperty "HKLM:\SOFTWARE\Policies\Microsoft\Windows\Windows Search" -Name AllowCortana -EA 0).AllowCortana
 Add-Finding "Privacy/Telemetry" "Cortana" `
-    (if ($null -eq $cortanaVal -or $cortanaVal -ne 0) {"YELLOW"} else {"GREEN"}) `
-    (if ($null -eq $cortanaVal -or $cortanaVal -ne 0) {"Cortana not explicitly disabled via policy."} else {"Cortana disabled via policy."}) `
+    $(if ($null -eq $cortanaVal -or $cortanaVal -ne 0) {"YELLOW"} else {"GREEN"}) `
+    $(if ($null -eq $cortanaVal -or $cortanaVal -ne 0) {"Cortana not explicitly disabled via policy."} else {"Cortana disabled via policy."}) `
     -HelpText "Cortana collects voice input, search queries, location, calendar, and contacts to personalize responses. Background processes send queries to Microsoft even when not actively used." `
     -BackupBlock {
         $script:backup["Cortana"] = (Get-ItemProperty "HKLM:\SOFTWARE\Policies\Microsoft\Windows\Windows Search" -Name AllowCortana -EA 0).AllowCortana
@@ -312,8 +312,8 @@ Add-Finding "Privacy/Telemetry" "Cortana" `
 # 6. Delivery Optimization P2P
 $doModeVal = (Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\DeliveryOptimization\Config" -Name DODownloadMode -EA 0).DODownloadMode
 Add-Finding "Privacy/Telemetry" "Delivery Optimization P2P" `
-    (if ($null -eq $doModeVal -or $doModeVal -ge 3) {"YELLOW"} else {"GREEN"}) `
-    (if ($null -eq $doModeVal -or $doModeVal -ge 3) {"May be sharing updates to internet peers (mode: $doModeVal)."} else {"P2P limited to LAN only (mode: $doModeVal)."}) `
+    $(if ($null -eq $doModeVal -or $doModeVal -ge 3) {"YELLOW"} else {"GREEN"}) `
+    $(if ($null -eq $doModeVal -or $doModeVal -ge 3) {"May be sharing updates to internet peers (mode: $doModeVal)."} else {"P2P limited to LAN only (mode: $doModeVal)."}) `
     -HelpText "Windows can upload Windows Update files to random internet users like a BitTorrent seed. Mode 1 = LAN only (safe). Mode 3+ = internet upload, using your bandwidth and exposing your IP to strangers." `
     -BackupBlock {
         $script:backup["DeliveryOptMode"] = (Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\DeliveryOptimization\Config" -Name DODownloadMode -EA 0).DODownloadMode
@@ -335,8 +335,8 @@ Add-Finding "Privacy/Telemetry" "Delivery Optimization P2P" `
 # 7. Tailored Experiences
 $tailoredVal = (Get-ItemProperty "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Privacy" -Name TailoredExperiencesWithDiagnosticDataEnabled -EA 0).TailoredExperiencesWithDiagnosticDataEnabled
 Add-Finding "Privacy/Telemetry" "Tailored Experiences" `
-    (if ($null -eq $tailoredVal -or $tailoredVal -ne 0) {"RED"} else {"GREEN"}) `
-    (if ($null -eq $tailoredVal -or $tailoredVal -ne 0) {"Tailored experiences using diagnostic data is enabled."} else {"Tailored experiences disabled."}) `
+    $(if ($null -eq $tailoredVal -or $tailoredVal -ne 0) {"RED"} else {"GREEN"}) `
+    $(if ($null -eq $tailoredVal -or $tailoredVal -ne 0) {"Tailored experiences using diagnostic data is enabled."} else {"Tailored experiences disabled."}) `
     -HelpText "Microsoft uses your diagnostic data to show personalized tips, ads, and recommendations in Start, lock screen, and Settings. Disabling stops Microsoft from using behavioral data for targeted advertising within Windows." `
     -BackupBlock {
         $script:backup["TailoredExp"] = (Get-ItemProperty "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Privacy" -Name TailoredExperiencesWithDiagnosticDataEnabled -EA 0).TailoredExperiencesWithDiagnosticDataEnabled
@@ -352,6 +352,64 @@ Add-Finding "Privacy/Telemetry" "Tailored Experiences" `
     -ReverseBlock {
         $val = if ($null -ne $script:backup["TailoredExp"]) { [int]$script:backup["TailoredExp"] } else { 1 }
         Set-ItemProperty "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Privacy" TailoredExperiencesWithDiagnosticDataEnabled -Value $val -Type DWord -Force
+    }
+
+# 8. Thumbnail Cache Storage
+$thumbCacheDisabled = (Get-ItemProperty "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer" -Name DisableThumbnailCache -EA 0).DisableThumbnailCache
+$thumbCacheFiles    = Get-ChildItem "$env:LocalAppData\Microsoft\Windows\Explorer\thumbcache_*.db" -EA 0
+$thumbCacheCount    = if ($thumbCacheFiles) { $thumbCacheFiles.Count } else { 0 }
+$thumbCacheSize     = if ($thumbCacheFiles) { [math]::Round(($thumbCacheFiles | Measure-Object -Property Length -Sum).Sum / 1MB, 1) } else { 0 }
+Add-Finding "Privacy/Telemetry" "Thumbnail Cache Storage" `
+    $(if ($thumbCacheDisabled -eq 1 -and $thumbCacheCount -eq 0) {"GREEN"} elseif ($thumbCacheDisabled -eq 1) {"YELLOW"} else {"RED"}) `
+    $(if ($thumbCacheDisabled -eq 1 -and $thumbCacheCount -eq 0) {"Thumbnail caching disabled and cache cleared."} `
+     elseif ($thumbCacheDisabled -eq 1) {"Caching disabled but $thumbCacheCount old cache files remain ($($thumbCacheSize) MB)."} `
+     else {"Thumbnail caching enabled. $thumbCacheCount cache files ($($thumbCacheSize) MB) in Explorer folder."}) `
+    -HelpText "Windows caches thumbnails of every image, video, and document you view in thumbcache_*.db files under %LocalAppData%\Microsoft\Windows\Explorer. These caches create a persistent forensic record of all files you have browsed - even after the original files are deleted. Disabling stops new cache creation. Applying the fix will briefly restart explorer.exe (taskbar disappears for 1-2 seconds) to unlock and delete existing cache files." `
+    -BackupBlock {
+        $script:backup["ThumbCacheDisabled"] = (Get-ItemProperty "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer" -Name DisableThumbnailCache -EA 0).DisableThumbnailCache
+        Save-Backup
+    } `
+    -FixBlock {
+        # 1. Set registry policy to disable thumbnail caching
+        $null = New-Item "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer" -Force -EA 0
+        Set-ItemProperty "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer" DisableThumbnailCache -Value 1 -Type DWord -Force
+        Write-Log "INFO" "Thumbnail cache disabled via registry policy"
+
+        # 2. Stop explorer.exe to release locks on cache files
+        Write-Log "INFO" "Stopping explorer.exe to unlock thumbnail cache files..."
+        $null = Stop-Process -Name explorer -Force -EA 0
+        Start-Sleep -Milliseconds 800
+
+        # 3. Delete existing thumbnail cache files
+        $cacheDir = Join-Path $env:LocalAppData "Microsoft\Windows\Explorer"
+        $deleted = 0; $failed = 0
+        if (Test-Path $cacheDir) {
+            Get-ChildItem (Join-Path $cacheDir "thumbcache_*.db") -EA 0 | ForEach-Object {
+                try { Remove-Item $_.FullName -Force -EA Stop; $deleted++ }
+                catch { $failed++; Write-Log "WARN" "Could not delete $($_.Name): $($_.Exception.Message)" }
+            }
+        }
+        Write-Log "INFO" "Thumbnail cache cleanup: $deleted deleted, $failed failed"
+
+        # 4. Restart explorer.exe
+        Start-Process explorer.exe
+        Start-Sleep -Milliseconds 1000
+        Write-Log "INFO" "Explorer.exe restarted"
+    } `
+    -TestBlock {
+        $policySet      = ((Get-ItemProperty "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer" -Name DisableThumbnailCache -EA 0).DisableThumbnailCache) -eq 1
+        $cacheDir       = Join-Path $env:LocalAppData "Microsoft\Windows\Explorer"
+        $remainingFiles = Get-ChildItem (Join-Path $cacheDir "thumbcache_*.db") -EA 0
+        $policySet -and ($null -eq $remainingFiles -or $remainingFiles.Count -eq 0)
+    } `
+    -ReverseBlock {
+        $val = $script:backup["ThumbCacheDisabled"]
+        if ($null -eq $val -or [int]$val -ne 1) {
+            Remove-ItemProperty "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer" -Name DisableThumbnailCache -EA 0
+        } else {
+            Set-ItemProperty "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer" DisableThumbnailCache -Value 1 -Type DWord -Force
+        }
+        Write-Log "INFO" "Thumbnail cache policy restored"
     }
 
 # -- SCAN: BLOATWARE -----------------------------------------------------------
@@ -625,8 +683,8 @@ foreach ($sd in $svcDefs) {
 
         if ($sAdvFix -eq "AdobeARM") {
             Add-Finding "Services" $sLabel `
-                (if ($isActive) {"RED"} else {"GREEN"}) `
-                (if ($isActive) {"Status: $($svc.Status), StartType: $svcStartType - also has scheduled task that re-enables it"} else {"Service disabled."}) `
+                $(if ($isActive) {"RED"} else {"GREEN"}) `
+                $(if ($isActive) {"Status: $($svc.Status), StartType: $svcStartType - also has scheduled task that re-enables it"} else {"Service disabled."}) `
                 -HelpText $sHelp `
                 -BackupBlock ([scriptblock]::Create('
                     $script:backup["Svc_AdobeARMservice"] = (Get-Service "AdobeARMservice" -EA 0).StartType.ToString()
@@ -670,8 +728,8 @@ foreach ($sd in $svcDefs) {
                 -ReverseBlock ([scriptblock]::Create("`$pt = if (`$script:backup['Svc_$sName']) {`$script:backup['Svc_$sName']} else {'Automatic'}; Set-Service '$sName' -StartupType `$pt -EA 0"))
         } else {
             Add-Finding "Services" $sLabel `
-                (if ($isActive) {"RED"} else {"GREEN"}) `
-                (if ($isActive) {"Status: $($svc.Status), StartType: $svcStartType"} else {"Service is disabled."}) `
+                $(if ($isActive) {"RED"} else {"GREEN"}) `
+                $(if ($isActive) {"Status: $($svc.Status), StartType: $svcStartType"} else {"Service is disabled."}) `
                 -HelpText $sHelp `
                 -BackupBlock  ([scriptblock]::Create("`$script:backup['Svc_$sName'] = (Get-Service '$sName' -EA 0).StartType.ToString(); Save-Backup")) `
                 -FixBlock     ([scriptblock]::Create("Stop-Service '$sName' -Force -EA 0; Set-Service '$sName' -StartupType Disabled -EA 0")) `
@@ -690,8 +748,8 @@ $fwProfiles = Get-NetFirewallProfile -EA 0
 foreach ($profile in $fwProfiles) {
     $pName = $profile.Name
     Add-Finding "Security" "Firewall - $pName" `
-        (if (-not $profile.Enabled) {"RED"} else {"GREEN"}) `
-        (if (-not $profile.Enabled) {"DISABLED for $pName profile."} else {"Enabled for $pName profile."}) `
+        $(if (-not $profile.Enabled) {"RED"} else {"GREEN"}) `
+        $(if (-not $profile.Enabled) {"DISABLED for $pName profile."} else {"Enabled for $pName profile."}) `
         -HelpText "The Windows Firewall $pName profile controls which connections are permitted. Disabling any profile leaves your PC exposed to network-based attacks and lateral movement from compromised devices on the same network." `
         -BackupBlock  ([scriptblock]::Create("`$script:backup['Firewall_$pName'] = (Get-NetFirewallProfile -Profile '$pName' -EA 0).Enabled.ToString(); Save-Backup")) `
         -FixBlock     ([scriptblock]::Create("Set-NetFirewallProfile -Profile '$pName' -Enabled True")) `
@@ -702,8 +760,8 @@ foreach ($profile in $fwProfiles) {
 # Defender Real-Time Protection
 $defRTPVal = (Get-MpPreference -EA 0).DisableRealtimeMonitoring
 Add-Finding "Security" "Defender Real-Time Protection" `
-    (if ($defRTPVal -eq $true) {"RED"} else {"GREEN"}) `
-    (if ($defRTPVal -eq $true) {"Real-time monitoring is DISABLED."} else {"Real-time monitoring is enabled."}) `
+    $(if ($defRTPVal -eq $true) {"RED"} else {"GREEN"}) `
+    $(if ($defRTPVal -eq $true) {"Real-time monitoring is DISABLED."} else {"Real-time monitoring is enabled."}) `
     -HelpText "Defender real-time protection scans every file you open, download, and execute. When disabled, malware can run undetected until the next scheduled scan. Should almost never be disabled on an internet-connected machine." `
     -BackupBlock  {
         $script:backup["DefenderRTP"] = (Get-MpPreference -EA 0).DisableRealtimeMonitoring.ToString()
@@ -720,7 +778,7 @@ Add-Finding "Security" "Defender Real-Time Protection" `
 # UAC
 $uacVal = (Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System" -Name ConsentPromptBehaviorAdmin -EA 0).ConsentPromptBehaviorAdmin
 Add-Finding "Security" "UAC Level" `
-    (if ($null -eq $uacVal -or $uacVal -eq 0) {"RED"} elseif ($uacVal -lt 2) {"YELLOW"} else {"GREEN"}) `
+    $(if ($null -eq $uacVal -or $uacVal -eq 0) {"RED"} elseif ($uacVal -lt 2) {"YELLOW"} else {"GREEN"}) `
     "ConsentPromptBehaviorAdmin = $uacVal (0=never prompt, 2=always prompt, 5=default)" `
     -HelpText "UAC requires confirmation before apps make system-level changes. Value 0 = any app silently gets admin rights (dangerous). Value 2 = always prompt (recommended). Disabling UAC allows malware to silently elevate privileges." `
     -BackupBlock  {
@@ -737,8 +795,8 @@ Add-Finding "Security" "UAC Level" `
 # SMBv1
 $smb1State = (Get-WindowsOptionalFeature -Online -FeatureName SMB1Protocol -EA 0).State
 Add-Finding "Security" "SMBv1 Protocol" `
-    (if ($smb1State -eq "Enabled") {"RED"} else {"GREEN"}) `
-    (if ($smb1State -eq "Enabled") {"SMBv1 ENABLED - critical known vulnerability."} else {"SMBv1 is disabled."}) `
+    $(if ($smb1State -eq "Enabled") {"RED"} else {"GREEN"}) `
+    $(if ($smb1State -eq "Enabled") {"SMBv1 ENABLED - critical known vulnerability."} else {"SMBv1 is disabled."}) `
     -HelpText "SMBv1 is a 1980s-era file sharing protocol with unfixed critical vulnerabilities. The EternalBlue exploit used by WannaCry ransomware targets SMBv1 and can compromise an entire network with no user interaction. There is no reason to have SMBv1 enabled on any modern Windows system." `
     # FIX #11 - Mark SMBv1 reverse as dangerous
     -DangerousReverse $true `
@@ -753,8 +811,8 @@ Add-Finding "Security" "SMBv1 Protocol" `
 # RDP
 $rdpVal = (Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server" -Name fDenyTSConnections -EA 0).fDenyTSConnections
 Add-Finding "Security" "Remote Desktop (RDP)" `
-    (if ($rdpVal -eq 0) {"YELLOW"} else {"GREEN"}) `
-    (if ($rdpVal -eq 0) {"RDP is ENABLED. Ensure this is intentional."} else {"RDP is disabled."}) `
+    $(if ($rdpVal -eq 0) {"YELLOW"} else {"GREEN"}) `
+    $(if ($rdpVal -eq 0) {"RDP is ENABLED. Ensure this is intentional."} else {"RDP is disabled."}) `
     -HelpText "RDP gives a remote user full graphical control of this machine. If exposed to the internet, RDP is a top target for brute-force attacks and ransomware deployment. If you need it, restrict to specific IPs, enable NLA, and use a VPN." `
     -BackupBlock  {
         $script:backup["RDP"] = (Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server" -Name fDenyTSConnections -EA 0).fDenyTSConnections
@@ -770,8 +828,8 @@ Add-Finding "Security" "Remote Desktop (RDP)" `
 # Guest Account
 $guestAcct = Get-LocalUser -Name Guest -EA 0
 Add-Finding "Security" "Guest Account" `
-    (if ($guestAcct -and $guestAcct.Enabled) {"RED"} else {"GREEN"}) `
-    (if ($guestAcct -and $guestAcct.Enabled) {"Guest account is ENABLED."} else {"Guest account is disabled."}) `
+    $(if ($guestAcct -and $guestAcct.Enabled) {"RED"} else {"GREEN"}) `
+    $(if ($guestAcct -and $guestAcct.Enabled) {"Guest account is ENABLED."} else {"Guest account is disabled."}) `
     -HelpText "The built-in Guest account provides limited access without a password. It is a common first step in privilege escalation - an attacker can use it as a foothold before escalating to Administrator. Disable on all non-kiosk machines." `
     -BackupBlock  {
         $script:backup["GuestAccount"] = ((Get-LocalUser -Name Guest -EA 0).Enabled).ToString()
@@ -784,8 +842,8 @@ Add-Finding "Security" "Guest Account" `
 # AutoRun
 $autoRunVal = (Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer" -Name NoDriveTypeAutoRun -EA 0).NoDriveTypeAutoRun
 Add-Finding "Security" "AutoRun / AutoPlay" `
-    (if ($autoRunVal -ne 255) {"YELLOW"} else {"GREEN"}) `
-    (if ($autoRunVal -ne 255) {"AutoRun not fully disabled (value: $autoRunVal). Should be 255."} else {"AutoRun fully disabled."}) `
+    $(if ($autoRunVal -ne 255) {"YELLOW"} else {"GREEN"}) `
+    $(if ($autoRunVal -ne 255) {"AutoRun not fully disabled (value: $autoRunVal). Should be 255."} else {"AutoRun fully disabled."}) `
     -HelpText "AutoRun executes code when removable media is inserted. Stuxnet, multiple ransomware strains, and countless trojans spread this way. Setting 255 disables silent auto-execution for all drive types. AutoPlay (the UI picker) still works." `
     -BackupBlock  {
         $script:backup["AutoRun"] = (Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer" -Name NoDriveTypeAutoRun -EA 0).NoDriveTypeAutoRun
@@ -804,8 +862,8 @@ Add-Finding "Security" "AutoRun / AutoPlay" `
 # Windows Script Host
 $wshVal = (Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows Script Host\Settings" -Name Enabled -EA 0).Enabled
 Add-Finding "Security" "Windows Script Host" `
-    (if ($null -eq $wshVal -or $wshVal -ne 0) {"YELLOW"} else {"GREEN"}) `
-    (if ($null -eq $wshVal -or $wshVal -ne 0) {"WSH is enabled (can run .vbs and .js files)."} else {"WSH is disabled."}) `
+    $(if ($null -eq $wshVal -or $wshVal -ne 0) {"YELLOW"} else {"GREEN"}) `
+    $(if ($null -eq $wshVal -or $wshVal -ne 0) {"WSH is enabled (can run .vbs and .js files)."} else {"WSH is disabled."}) `
     -HelpText "WSH allows VBScript and JScript files to execute with full user permissions. These script types are routinely used by malware in email attachments. Disabling eliminates an entire class of script-based attacks." `
     -BackupBlock  {
         $script:backup["WSH"] = (Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows Script Host\Settings" -Name Enabled -EA 0).Enabled
@@ -824,7 +882,7 @@ Add-Finding "Security" "Windows Script Host" `
 # PowerShell Execution Policy
 $execPolVal = Get-ExecutionPolicy -Scope LocalMachine
 Add-Finding "Security" "PowerShell Execution Policy" `
-    (if ($execPolVal -in "Unrestricted","Bypass") {"RED"} else {"GREEN"}) `
+    $(if ($execPolVal -in "Unrestricted","Bypass") {"RED"} else {"GREEN"}) `
     "LocalMachine policy: $execPolVal" `
     -HelpText "The execution policy controls which scripts run on this machine. Unrestricted or Bypass means any script runs without restriction. RemoteSigned (recommended) requires scripts downloaded from the internet to be signed by a trusted publisher." `
     -BackupBlock  {
@@ -842,7 +900,7 @@ Add-Finding "Security" "PowerShell Execution Policy" `
 $blVol = Get-BitLockerVolume -MountPoint "C:" -EA 0
 $blStatus = if ($blVol) { $blVol.ProtectionStatus } else { "Unknown" }
 Add-Finding "Security" "BitLocker (C: Drive)" `
-    (if ($blStatus -eq "On") {"GREEN"} elseif ($blStatus -eq "Off") {"RED"} else {"YELLOW"}) `
+    $(if ($blStatus -eq "On") {"GREEN"} elseif ($blStatus -eq "Off") {"RED"} else {"YELLOW"}) `
     "BitLocker protection: $blStatus" `
     -HelpText "BitLocker encrypts your entire drive so that data is unreadable without the correct credentials. Without it, anyone with physical access to your machine (or your drive) can read all your files simply by booting from external media. Particularly important on laptops and any machine with sensitive data." `
     -BackupBlock $null `
@@ -853,8 +911,8 @@ Add-Finding "Security" "BitLocker (C: Drive)" `
 # Secure Boot
 $secureBoot = Confirm-SecureBootUEFI -EA 0
 Add-Finding "Security" "Secure Boot" `
-    (if ($secureBoot -eq $true) {"GREEN"} elseif ($secureBoot -eq $false) {"RED"} else {"YELLOW"}) `
-    (if ($secureBoot -eq $true) {"Secure Boot is enabled."} elseif ($secureBoot -eq $false) {"Secure Boot is DISABLED."} else {"Secure Boot status unknown (may be legacy BIOS)."}) `
+    $(if ($secureBoot -eq $true) {"GREEN"} elseif ($secureBoot -eq $false) {"RED"} else {"YELLOW"}) `
+    $(if ($secureBoot -eq $true) {"Secure Boot is enabled."} elseif ($secureBoot -eq $false) {"Secure Boot is DISABLED."} else {"Secure Boot status unknown (may be legacy BIOS)."}) `
     -HelpText "Secure Boot ensures only cryptographically signed bootloaders and OS components can run during startup. When disabled, an attacker with physical access can install a bootkit that loads before the OS, making it invisible to antivirus and nearly impossible to remove. Enable in UEFI/BIOS firmware settings." `
     -BackupBlock $null -FixBlock $null -TestBlock $null -ReverseBlock $null
 
@@ -864,8 +922,8 @@ $tpmPresent  = $tpm -and $tpm.TpmPresent
 $tpmEnabled  = $tpm -and $tpm.TpmEnabled
 $tpmReady    = $tpm -and $tpm.TpmReady
 Add-Finding "Security" "TPM (Trusted Platform Module)" `
-    (if ($tpmPresent -and $tpmEnabled -and $tpmReady) {"GREEN"} elseif ($tpmPresent -and -not $tpmEnabled) {"RED"} elseif (-not $tpmPresent) {"YELLOW"} else {"YELLOW"}) `
-    (if ($tpmPresent) { "TPM present=$tpmPresent, enabled=$tpmEnabled, ready=$tpmReady" } else { "No TPM detected." }) `
+    $(if ($tpmPresent -and $tpmEnabled -and $tpmReady) {"GREEN"} elseif ($tpmPresent -and -not $tpmEnabled) {"RED"} elseif (-not $tpmPresent) {"YELLOW"} else {"YELLOW"}) `
+    $(if ($tpmPresent) { "TPM present=$tpmPresent, enabled=$tpmEnabled, ready=$tpmReady" } else { "No TPM detected." }) `
     -HelpText "The TPM is a dedicated security chip that stores encryption keys, certificates, and passwords in hardware separate from the CPU and RAM. It is required for BitLocker hardware-bound encryption, Windows Hello, and various attestation features. If present but not enabled, enable it in UEFI/BIOS firmware settings." `
     -BackupBlock $null -FixBlock $null -TestBlock $null -ReverseBlock $null
 
@@ -880,8 +938,8 @@ $portList = ($openPorts | ForEach-Object {
 }) -join ", "
 $riskyPorts = $openPorts | Where-Object { $_.LocalPort -in @(21,23,25,110,139,143,445,1433,1434,3306,3389,5900,5985,5986,8080,8443) }
 Add-Finding "Security" "Open Listening Ports (all interfaces)" `
-    (if ($riskyPorts) {"RED"} elseif ($openPorts) {"YELLOW"} else {"GREEN"}) `
-    (if ($portList) { "Listening on: $portList" } else { "No ports listening on all interfaces." }) `
+    $(if ($riskyPorts) {"RED"} elseif ($openPorts) {"YELLOW"} else {"GREEN"}) `
+    $(if ($portList) { "Listening on: $portList" } else { "No ports listening on all interfaces." }) `
     -HelpText "Ports listening on 0.0.0.0 or :: accept connections from any network interface, including your LAN and potentially the internet. High-risk ports include: 21 (FTP), 23 (Telnet), 139/445 (SMB file sharing), 1433 (SQL Server), 3306 (MySQL), 3389 (RDP), 5900 (VNC). Each open port is an attack surface. Close or firewall any port you do not actively need." `
     -BackupBlock $null -FixBlock $null -TestBlock $null -ReverseBlock $null
 
@@ -890,7 +948,7 @@ $pwPolicy = net accounts 2>$null
 $pwMinLen = ($pwPolicy | Select-String "Minimum password length").ToString() -replace "\D+","" -replace "^\s+",""
 $pwMinLenInt = [int]$pwMinLen -as [int]
 Add-Finding "Security" "Password Policy - Minimum Length" `
-    (if ($pwMinLenInt -ge 12) {"GREEN"} elseif ($pwMinLenInt -ge 8) {"YELLOW"} else {"RED"}) `
+    $(if ($pwMinLenInt -ge 12) {"GREEN"} elseif ($pwMinLenInt -ge 8) {"YELLOW"} else {"RED"}) `
     "Minimum password length: $pwMinLenInt characters" `
     -HelpText "Short passwords are trivially cracked by brute force. NIST SP 800-63B recommends a minimum of 8 characters, with 12 or more strongly preferred for administrator accounts. Passwords shorter than 8 characters can be brute-forced in seconds on modern hardware. This setting applies to local accounts only - domain accounts are governed by Active Directory policy." `
     -BackupBlock { $script:backup["PwMinLen"] = (net accounts 2>$null | Select-String "Minimum password length").ToString() -replace "\D+",""; Save-Backup } `
@@ -909,7 +967,7 @@ $lockoutPolicy = net accounts 2>$null
 $lockoutThresh = ($lockoutPolicy | Select-String "Lockout threshold").ToString() -replace "\D+","" -replace "^\s+",""
 $lockoutInt = [int]$lockoutThresh -as [int]
 Add-Finding "Security" "Account Lockout Policy" `
-    (if ($lockoutInt -gt 0 -and $lockoutInt -le 10) {"GREEN"} elseif ($lockoutInt -gt 10) {"YELLOW"} else {"RED"}) `
+    $(if ($lockoutInt -gt 0 -and $lockoutInt -le 10) {"GREEN"} elseif ($lockoutInt -gt 10) {"YELLOW"} else {"RED"}) `
     "Lockout threshold: $(if ($lockoutInt -eq 0) {'Never (disabled)'} else {"$lockoutInt attempts"})" `
     -HelpText "Account lockout prevents brute-force password attacks by locking an account after a set number of failed attempts. With no lockout policy, an attacker can attempt unlimited passwords against any account. A threshold of 5-10 attempts balances security against accidental lockout. This applies to local accounts only." `
     -BackupBlock { $script:backup["LockoutThresh"] = (net accounts 2>$null | Select-String "Lockout threshold").ToString() -replace "\D+",""; Save-Backup } `
@@ -927,8 +985,8 @@ Add-Finding "Security" "Account Lockout Policy" `
 $dohPolicy = (Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Services\Dnscache\Parameters" -Name "EnableAutoDoh" -EA 0).EnableAutoDoh
 $dohEnabled = $dohPolicy -eq 2
 Add-Finding "Security" "DNS-over-HTTPS (DoH)" `
-    (if ($dohEnabled) {"GREEN"} else {"YELLOW"}) `
-    (if ($dohEnabled) {"DoH auto-upgrade is enabled (value: $dohPolicy)."} else {"DoH not configured (value: $dohPolicy). DNS queries are unencrypted."}) `
+    $(if ($dohEnabled) {"GREEN"} else {"YELLOW"}) `
+    $(if ($dohEnabled) {"DoH auto-upgrade is enabled (value: $dohPolicy)."} else {"DoH not configured (value: $dohPolicy). DNS queries are unencrypted."}) `
     -HelpText "Standard DNS queries are sent in plaintext, allowing your ISP, network admin, or anyone on your network to see every domain you look up. DNS-over-HTTPS encrypts DNS queries so they cannot be intercepted or monitored. Value 2 enables automatic upgrade to DoH when the DNS server supports it. Note: your DNS server must also support DoH (e.g. Cloudflare 1.1.1.1, Google 8.8.8.8)." `
     -BackupBlock { $script:backup["DoH"] = (Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Services\Dnscache\Parameters" -Name "EnableAutoDoh" -EA 0).EnableAutoDoh; Save-Backup } `
     -FixBlock {
